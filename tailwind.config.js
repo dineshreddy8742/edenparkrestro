@@ -46,6 +46,9 @@ export default {
       },
       fontFamily: {
         serif: ['"Cinzel"', '"Playfair Display"', 'Georgia', 'serif'],
+        poster: ['Anton', 'Impact', 'sans-serif'],
+        telugu: ['Ramabhadra', '"Noto Sans Telugu"', 'sans-serif'],
+        wide: ['"Archivo Expanded"', 'Archivo', '"Plus Jakarta Sans"', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       backgroundImage: {

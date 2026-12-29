@@ -1,106 +1,101 @@
-import React, { useState, useEffect } from "react";
-import { StoreProvider, useStore } from "./context/StoreContext";
-import { Navbar } from "./components/Navbar";
-import { HeroSection } from "./components/HeroSection";
-import { AutoScrollPhotoStrip } from "./components/AutoScrollPhotoStrip";
-import { ExperienceShowcase } from "./components/ExperienceShowcase";
-import { HomeMenuPreview } from "./components/HomeMenuPreview";
-import { HomeTurfPreview } from "./components/HomeTurfPreview";
-import { GallerySection } from "./components/GallerySection";
-import { RoomBookingSection } from "./components/RoomBookingSection";
-import { RecognitionSection } from "./components/RecognitionSection";
-import { ReviewsSection } from "./components/ReviewsSection";
+import React, { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
+import { StoreProvider } from "./context/StoreContext";
+import { LandingNavbar } from "./components/landing/LandingNavbar";
+import { LandingPage } from "./components/landing/LandingPage";
+import { LandingTicker } from "./components/landing/LandingTicker";
 import { MenuPage } from "./pages/MenuPage";
 import { TurfPage } from "./pages/TurfPage";
-import { Footer } from "./components/Footer";
+import { TableProvider } from "./components/landing/TableContext";
+import { PageCurtain } from "./components/landing/PageCurtain";
+import { SiteFooter } from "./components/landing/SiteFooter";
 import { OriginalMenuModal } from "./components/OriginalMenuModal";
 
+type Page = 'home' | 'menu' | 'turf';
+
+const pageFromUrl = (): Page => {
+  const hash = window.location.hash.toLowerCase();
+  return hash.includes('menu') || hash === '#table' ? 'menu' : hash.includes('turf') ? 'turf' : 'home';
+};
+
 const AppContent: React.FC = () => {
-  const { setIsMenuOriginalOpen } = useStore();
-  const [currentPage, setCurrentPage] = useState<'home' | 'menu' | 'turf'>('home');
+  const [currentPage, setCurrentPage] = useState<Page>(pageFromUrl);
 
-  const scrollToHash = (hash: string) => {
-    if (!hash || hash === '#home' || hash === '#') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    setTimeout(() => {
-      const el = document.querySelector(hash);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 120);
-  };
+  const shownPage = useRef<Page | null>(null);
 
+  // The address bar decides what is shown: a page (#menu, #turf) or a section of one (#book, #table, #menu-biryanis...).
   useEffect(() => {
-    const handleHash = () => {
+    let hold = 0;
+    const show = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash.includes('menu')) {
-        setCurrentPage('menu');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (hash.includes('turf')) {
-        setCurrentPage('turf');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        setCurrentPage('home');
-        scrollToHash(hash);
-      }
+      const page = pageFromUrl();
+      const arriving = shownPage.current !== page;
+      const leaving = arriving && shownPage.current !== null;
+      shownPage.current = page;
+      // Draw the new page now, so its sections exist before we scroll to one.
+      flushSync(() => setCurrentPage(page));
+
+      const section = /^#[\w-]+$/.test(hash) && hash !== '#home' ? document.querySelector(hash) : null;
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const behavior: ScrollBehavior = arriving || calm ? 'instant' : 'smooth';
+      const go = () => {
+        if (section) section.scrollIntoView({ behavior, block: 'start' });
+        else window.scrollTo({ top: 0, behavior });
+      };
+      go();
+
+      // A smooth scroll still running from the old page would drag the new one away,
+      // so hold the position briefly while the page curtain covers the screen.
+      cancelAnimationFrame(hold);
+      if (!leaving) return;
+      const until = performance.now() + 400;
+      const keep = () => {
+        if (performance.now() > until) return; // a late frame must not undo the visitor's own scrolling
+        go();
+        hold = requestAnimationFrame(keep);
+      };
+      hold = requestAnimationFrame(keep);
     };
 
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
+    // Deferred: flushSync may not run while React is still mounting.
+    const first = setTimeout(show);
+    window.addEventListener('hashchange', show);
+    const release = () => cancelAnimationFrame(hold);
+    const inputs = ['wheel', 'touchstart', 'keydown'] as const;
+    inputs.forEach((e) => window.addEventListener(e, release, { passive: true }));
+    return () => {
+      inputs.forEach((e) => window.removeEventListener(e, release));
+      clearTimeout(first);
+      cancelAnimationFrame(hold);
+      window.removeEventListener('hashchange', show);
+    };
   }, []);
 
-  const navigateTo = (page: 'home' | 'menu' | 'turf', targetHash?: string) => {
-    if (page === 'home') {
-      const finalHash = targetHash || '#home';
-      window.location.hash = finalHash;
-      setCurrentPage('home');
-      scrollToHash(finalHash);
-    } else if (page === 'menu') {
-      window.location.hash = '#menu';
-      setCurrentPage('menu');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (page === 'turf') {
-      window.location.hash = '#turf';
-      setCurrentPage('turf');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const navigateTo = (page: Page, targetHash?: string) => {
+    const hash = targetHash || `#${page}`;
+    if (window.location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'));
+    else window.location.hash = hash;
   };
 
   return (
     <div className="min-h-screen bg-leela-bg text-leela-espresso flex flex-col font-sans selection:bg-gold-200 selection:text-leela-espresso">
-      <Navbar onNavigate={navigateTo} currentPage={currentPage} />
+      <PageCurtain page={currentPage} />
+      <LandingNavbar page={currentPage} onNavigate={navigateTo} />
       
       <main className="flex-1">
         {currentPage === 'menu' && (
-          <MenuPage onBackToHome={() => navigateTo('home')} />
+          <MenuPage />
         )}
 
         {currentPage === 'turf' && (
-          <TurfPage onBackToHome={() => navigateTo('home')} />
+          <TurfPage />
         )}
 
-        {currentPage === 'home' && (
-          <>
-            <HeroSection />
-            <AutoScrollPhotoStrip />
-            <ExperienceShowcase />
-            <HomeMenuPreview 
-              onOpenFullMenu={() => navigateTo('menu')} 
-              onOpenOriginalMenu={() => setIsMenuOriginalOpen(true)}
-            />
-            <HomeTurfPreview onOpenTurfPage={() => navigateTo('turf')} />
-            <GallerySection />
-            <RoomBookingSection />
-            <RecognitionSection />
-            <ReviewsSection />
-          </>
-        )}
+        {currentPage === 'home' && <LandingPage />}
       </main>
 
-      <Footer />
+      <SiteFooter />
+      <LandingTicker />
       <OriginalMenuModal />
     </div>
   );
@@ -109,7 +104,9 @@ const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <StoreProvider>
-      <AppContent />
+      <TableProvider>
+        <AppContent />
+      </TableProvider>
     </StoreProvider>
   );
 };

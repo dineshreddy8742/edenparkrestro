@@ -1,142 +1,97 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Clock, Flame, Minus, Plus, X } from 'lucide-react';
 import { MenuItem } from '../types';
-import { X, Flame, Clock, Utensils, ShieldCheck } from 'lucide-react';
+import { DishPhoto, EASE, VegMark } from './landing/shared';
+import { useTable } from './landing/TableContext';
 
 interface Props {
   item: MenuItem | null;
   onClose: () => void;
 }
 
-export const DishDetailModal: React.FC<Props> = ({ item, onClose }) => {
-  if (!item) return null;
+const SPICE = ['Mild', 'Medium', 'Spicy', 'Very hot'];
 
-  const spiceLabels = ['Mild & Aromatic', 'Medium Spiced', 'Fiery Rayalaseema', 'Extra Hot Country Style'];
+export const DishDetailModal: React.FC<Props> = ({ item, onClose }) => {
+  const { dishes, lines, add } = useTable();
+  const reduced = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  const id = item?.id;
+
+  // Escape closes; focus moves in, stays in, and returns to where it was.
+  useEffect(() => {
+    if (!id) return;
+    const before = document.activeElement as HTMLElement | null;
+    box.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab' || !box.current) return;
+      const stops = box.current.querySelectorAll<HTMLElement>('button');
+      const first = stops[0], last = stops[stops.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); before?.focus({ preventScroll: true }); };
+  }, [id]);
+
+  if (!item) return null;
+  const dish = dishes.find((d) => d.item.id === item.id);
+  const qty = lines.find((l) => l.dish.item.id === item.id)?.qty ?? 0;
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div 
-        className="relative w-full max-w-lg rounded-3xl overflow-hidden bg-white border border-[#E8DCB8] shadow-2xl flex flex-col max-h-[90vh]"
+    <div className="fixed inset-0 z-[55] grid place-items-center overflow-y-auto bg-[#1A0D06]/75 p-4" onClick={onClose}>
+      <motion.div
+        ref={box}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={item.name}
         onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-3xl overflow-hidden rounded-[28px] bg-[#FFFBF0] text-[#241E19] shadow-2xl outline-none md:grid md:grid-cols-[0.9fr_1fr]"
+        initial={reduced ? false : { y: 60, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.5, ease: EASE }}
       >
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-white/90 text-leela-heading hover:text-black border border-[#E8DCB8] shadow-md transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        {/* Modal Image Banner */}
-        <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-[#FAF7F2]">
-          <img
-            src={item.image}
-            alt={item.name}
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-
-          {/* Top Badges */}
-          <div className="absolute top-4 left-4 flex items-center gap-2">
-            <span 
-              className={`w-6 h-6 rounded-md flex items-center justify-center border-2 bg-white shadow-md ${
-                item.dietary === 'veg' ? 'border-emerald-600' : 'border-rose-600'
-              }`}
-            >
-              <span className={`w-2.5 h-2.5 rounded-full ${item.dietary === 'veg' ? 'bg-emerald-600' : 'bg-rose-600'}`} />
-            </span>
-
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white/95 backdrop-blur-md border border-[#E8DCB8] text-gold-900 shadow-sm">
-              {item.category}
-            </span>
-          </div>
-
-          {/* Bottom Title & Price */}
-          <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between">
-            <div>
-              <h2 className="font-serif font-bold text-2xl sm:text-3xl text-white drop-shadow">
-                {item.name}
-              </h2>
-              {item.subcategory && (
-                <span className="text-xs text-amber-200 font-mono tracking-wider font-semibold">
-                  {item.subcategory}
-                </span>
-              )}
-            </div>
-            <div className="text-2xl sm:text-3xl font-bold font-mono text-[#FBE39D] drop-shadow">
-              ₹{item.price}
-            </div>
-          </div>
-        </div>
-
-        {/* Modal Body */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1 text-sm bg-white">
-          {/* Detailed Culinary Description */}
-          <div>
-            <h4 className="text-xs uppercase tracking-wider text-leela-muted font-bold mb-2">
-              Culinary Profile & Ingredients
-            </h4>
-            <p className="text-leela-body text-sm sm:text-base font-normal leading-relaxed">
-              {item.description}
-            </p>
-          </div>
-
-          {/* Key Attributes Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DCB8]">
-              <span className="text-[11px] text-leela-muted block mb-1 font-semibold">Dietary Class</span>
-              <span className={`font-bold text-xs flex items-center gap-1.5 ${item.dietary === 'veg' ? 'text-emerald-700' : 'text-rose-700'}`}>
-                <ShieldCheck className="w-4 h-4" />
-                {item.dietary === 'veg' ? '100% Pure Veg' : 'Non-Vegetarian'}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DCB8]">
-              <span className="text-[11px] text-leela-muted block mb-1 font-semibold">Spice Intensity</span>
-              <span className="font-bold text-xs text-rose-700 flex items-center gap-1">
-                <Flame className="w-4 h-4 fill-rose-600 text-rose-600" />
-                {spiceLabels[item.spiceLevel] || 'Balanced'}
-              </span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E8DCB8] col-span-2 sm:col-span-1">
-              <span className="text-[11px] text-leela-muted block mb-1 font-semibold">Prep Time</span>
-              <span className="font-bold text-xs text-gold-800 flex items-center gap-1.5 font-mono">
-                <Clock className="w-4 h-4 text-gold-600" />
-                {item.preparationTime || '15 mins'}
-              </span>
-            </div>
-          </div>
-
-          {/* Kitchen Guarantee Note */}
-          <div className="p-4 rounded-2xl bg-[#FAF3E0] border border-gold-300 text-xs space-y-1.5 shadow-sm">
-            <div className="flex items-center gap-2 text-gold-900 font-bold">
-              <Utensils className="w-4 h-4 text-gold-700" />
-              <span>Prepared Fresh at The Eden Park Restro Kitchens</span>
-            </div>
-            <p className="text-leela-body leading-relaxed text-xs">
-              {item.dietary === 'veg' 
-                ? 'Cooked exclusively in our segregated Pure Vegetarian kitchen using fresh daily produce, farm butter, and cold-pressed oils.'
-                : 'Slow-simmered in our Non-Vegetarian kitchen using tender local meats and authentic Rayalaseema & Hyderabadi stone-ground spices.'}
-            </p>
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="p-4 border-t border-[#F0E6D8] bg-[#FAF7F2] flex items-center justify-between">
-          <span className="text-xs text-leela-muted font-medium">
-            Available daily: 11:00 AM – 11:30 PM
-          </span>
-          <button
-            onClick={onClose}
-            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-gold-600 to-gold-700 text-white font-bold uppercase tracking-wider text-xs shadow-gold-sm hover:shadow-gold-md transition-all"
+        <button onClick={onClose} aria-label="Close" className="hero-round absolute right-3 top-3 z-10 bg-white text-[#1A1613] shadow-md hover:bg-[#F7B52C]"><X className="h-5 w-5" /></button>
+        <div className={`grid place-items-center p-8 ${item.dietary === 'veg' ? 'bg-[#12442F]' : 'bg-[#A32A14]'}`}>
+          <motion.div
+            className="aspect-square w-48 rounded-full bg-[#FFFDF6] p-2.5 shadow-[0_0_0_4px_#3A2413,0_0_0_18px_#F28A1E,0_24px_40px_rgba(0,0,0,0.4)] md:w-full md:max-w-[260px]"
+            initial={reduced ? false : { rotate: -100, scale: 0.6 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 80, damping: 13 }}
           >
-            Close
-          </button>
+            {dish && dish.img ? <DishPhoto dish={dish} className="h-full w-full" /> : (
+              <span className="grid h-full w-full place-items-center rounded-full border-2 border-[#EBDCB4] p-6 text-center font-poster text-2xl uppercase leading-tight text-[#7C1D10]">{item.name}</span>
+            )}
+          </motion.div>
         </div>
-      </div>
+        <div className="p-6 sm:p-8">
+          <p className="flex items-center gap-2 pr-12 text-sm font-semibold text-[#6B5E50]"><VegMark veg={item.dietary === 'veg'} /> {item.category}</p>
+          <h2 className="mt-2 font-poster text-4xl font-normal uppercase leading-[1.1] text-[#12442F]">{item.name}</h2>
+          <p className="mt-3 leading-relaxed text-[#5B4F43]">{item.description}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <li className="flex items-center gap-1.5"><Flame className="h-4 w-4 text-[#A32A14]" /> {SPICE[item.spiceLevel]}</li>
+            {item.preparationTime && <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-[#A32A14]" /> {item.preparationTime}</li>}
+            {item.calories && <li>{item.calories} kcal</li>}
+          </ul>
+          <p className="mt-4 text-sm text-[#6B5E50]">Cooked in our separate {item.dietary === 'veg' ? 'vegetarian' : 'non-vegetarian'} kitchen.</p>
+          <div className="mt-6 flex items-center justify-between gap-4 border-t border-dashed border-[#DCC99C] pt-5">
+            <span className="font-poster text-4xl text-[#A32A14]">₹{item.price}</span>
+            {!dish ? <span className="text-sm font-semibold text-[#6B5E50]">Not available today</span> : qty > 0 ? (
+              <div className="flex items-center rounded-full bg-[#12442F] text-white">
+                <button onClick={() => add({ [item.id]: -1 })} aria-label={`Remove one ${item.name}`} className="grid h-12 w-12 place-items-center"><Minus className="h-4 w-4" /></button>
+                <span className="w-6 text-center font-bold tabular-nums" aria-live="polite">{qty}</span>
+                <button onClick={() => add({ [item.id]: 1 })} aria-label={`Add one more ${item.name}`} className="grid h-12 w-12 place-items-center"><Plus className="h-4 w-4" /></button>
+              </div>
+            ) : (
+              <button onClick={() => add({ [item.id]: 1 })} className="flex items-center gap-2 rounded-full bg-[#F7B52C] px-6 py-3.5 text-sm font-bold text-[#1A1613] transition-transform hover:scale-[1.03] active:scale-95"><Plus className="h-4 w-4" /> Add to my table</button>
+            )}
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 };
