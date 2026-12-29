@@ -265,7 +265,7 @@ export const LandingHero: React.FC = () => {
             <motion.div className="absolute inset-0" style={{ rotate: rotation }}>
               <motion.img
                 src="/assets/images/logo-small.webp"
-                alt=""
+                alt="The Eden Park logo"
                 draggable={false}
                 style={{ rotate: upright }}
                 className="absolute left-[41%] top-[41%] w-[18%] aspect-square object-cover rounded-full shadow-[0_0_0_6px_#E4CF9C,0_14px_30px_rgba(60,40,10,0.35)]"
@@ -301,7 +301,7 @@ export const LandingHero: React.FC = () => {
                       <span className="block h-full w-full overflow-hidden rounded-full">
                         <img
                           src={d.item.image}
-                          alt=""
+                          alt={d.item.name}
                           draggable={false}
                           className="h-full w-full object-cover"
                           style={{ objectPosition: d.focus, transform: `scale(${d.zoom})`, transformOrigin: d.focus }}

@@ -16,6 +16,7 @@ if (!HEAD.test(template) || !template.includes(ROOT)) throw new Error('index.htm
 
 const head = (page) => {
   const { title, description, keywords, path } = PAGES[page];
+  if (description.length < 25 || description.length > 160) throw new Error(`${page}: description is ${description.length} characters, search engines want 25 to 160`);
   const t = esc(title), d = esc(description), url = SITE + path, image = `${SITE}/assets/images/share.jpg`;
   if (page === 'notFound') return `<title>${t}</title>\n    <meta name="description" content="${d}" />\n    <meta name="robots" content="noindex" />`;
   const data = JSON.stringify(structuredData(page)).replace(/</g, '\\u003c');

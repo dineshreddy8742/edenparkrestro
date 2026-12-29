@@ -32,7 +32,7 @@ export const CravingStrip: React.FC = () => (
                 <span className="block h-28 w-28 overflow-hidden rounded-full ring-2 ring-[#3A2413] ring-offset-4 ring-offset-[#FBF3E0] transition duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:ring-[#F28A1E] sm:h-32 sm:w-32">
                   <img
                     src={`${P}/${c.img}.jpg`}
-                    alt=""
+                    alt={c.label}
                     loading="lazy"
                     className="h-full w-full object-cover"
                     style={{ objectPosition: c.focus, transform: c.zoom ? `scale(${c.zoom})` : undefined, transformOrigin: c.focus }}

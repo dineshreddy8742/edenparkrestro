@@ -48,7 +48,7 @@ export const MenuBook: React.FC = () => {
     const cover = (
       <div className="flex h-full flex-col items-center justify-center rounded-r-xl bg-[radial-gradient(circle_at_50%_40%,#1B5A40,#0B2C1F)] p-4 text-center text-white">
         <div className="absolute inset-4 rounded-lg border border-[#C5A059]/70" />
-        <img src="/assets/images/logo-small.webp" alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-[#C5A059] sm:h-36 sm:w-36" />
+        <img src="/assets/images/logo-small.webp" alt="The Eden Park logo" className="h-28 w-28 rounded-full object-cover ring-2 ring-[#C5A059] sm:h-36 sm:w-36" />
         <p className="mt-6 font-poster text-4xl uppercase">The Eden <span className="text-[#F7B52C]">Park</span></p>
         <p className="mt-1 font-poster text-2xl italic text-[#F7B52C]">The menu</p>
         <p className="mt-6 text-sm text-white/80">Tap to open</p>
@@ -78,7 +78,7 @@ export const MenuBook: React.FC = () => {
           <h3 className="whitespace-nowrap font-poster text-xl font-normal uppercase sm:text-2xl">{p.chapter}</h3>
           <span lang="te" className="font-telugu leading-normal text-[#A32A14]">{p.telugu}</span>
         </div>
-        {p.img && <img src={p.img} alt="" loading="lazy" className="mt-3 min-h-0 w-full flex-1 basis-0 rounded-lg object-cover" />}
+        {p.img && <img src={p.img} alt={p.chapter} loading="lazy" className="mt-3 min-h-0 w-full flex-1 basis-0 rounded-lg object-cover" />}
         <div className={`flex flex-col ${p.img ? '' : 'min-h-0 flex-1'}`}>
           {p.groups.map((g) => (
             <div key={g.name} className="flex flex-col pt-2" style={p.img ? undefined : { flex: `${g.items.length + 1} 1 0%` }}>
@@ -100,7 +100,7 @@ export const MenuBook: React.FC = () => {
 
     const photo = (p: PrintedPage) => (
       <div className="relative h-full text-white">
-        <img src={p.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={p.img} alt={p.chapter} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-7">
           <p lang="te" className="font-telugu text-2xl leading-normal text-[#F7B52C]">{p.telugu}</p>

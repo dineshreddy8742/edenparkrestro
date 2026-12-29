@@ -115,7 +115,7 @@ export const MenuPage: React.FC = () => {
               );
             })}
           </div>
-          <img src="/assets/images/logo-small.webp" alt="" className="absolute left-[38%] top-[38%] aspect-square w-[24%] rounded-full object-cover shadow-[0_0_0_6px_#E4CF9C]" />
+          <img src="/assets/images/logo-small.webp" alt="The Eden Park logo" className="absolute left-[38%] top-[38%] aspect-square w-[24%] rounded-full object-cover shadow-[0_0_0_6px_#E4CF9C]" />
         </div>
         <div className="relative mx-auto max-w-[1320px] px-5 pb-56 pt-28 sm:px-8 sm:pb-64 lg:pb-24 lg:pt-40">
           <div className="lg:max-w-[52%]">

@@ -39,7 +39,7 @@ export const DishPhoto: React.FC<{ dish: Pick<TableDish, 'img' | 'focus' | 'zoom
   <span className={`block overflow-hidden rounded-full ${className}`}>
     <img
       src={dish.img}
-      alt=""
+      alt={dish.item.name}
       loading="lazy"
       draggable={false}
       className="h-full w-full object-cover"

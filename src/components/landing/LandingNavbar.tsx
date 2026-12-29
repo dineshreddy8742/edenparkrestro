@@ -38,7 +38,7 @@ export const LandingNavbar: React.FC<{ page: Page }> = ({ page }) => {
       >
         <div className="flex h-14 items-center justify-between gap-3 pl-2.5 pr-2">
           <a href="/" onClick={() => setMenuOpen(false)} className="flex shrink-0 items-center gap-2.5" aria-label="The Eden Park, home">
-            <img src="/assets/images/logo-small.webp" alt="" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]" />
+            <img src="/assets/images/logo-small.webp" alt="The Eden Park logo" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]" />
             <span className="font-poster text-lg uppercase leading-none tracking-wide">
               The Eden <span className="text-[#F7B52C]">Park</span>
             </span>
