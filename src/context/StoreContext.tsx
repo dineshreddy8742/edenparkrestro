@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { MenuItem, CartItem, Order, OrderStatus, Reservation, ReservationStatus, Review } from '../types';
 import { INITIAL_MENU_ITEMS } from '../data/menuData';
 import { INITIAL_REVIEWS } from '../data/reviewsData';
@@ -33,7 +33,7 @@ interface StoreContextType {
 
   // Reviews State
   reviews: Review[];
-  addReview: (review: Omit<Review, 'id' | 'date' | 'isVerified'>) => void;
+  addReview: (review: Omit<Review, 'id' | 'date' | 'isVerified'> & { website?: string }) => Promise<void>;
 
   // Admin State
   isAdmin: boolean;
@@ -63,7 +63,6 @@ const STORAGE_KEYS = {
   MENU: 'eden_menu_v2',
   ORDERS: 'eden_orders_v1',
   RESERVATIONS: 'eden_reservations_v1',
-  REVIEWS: 'eden_reviews_v1',
   ADMIN_AUTH: 'eden_admin_auth_v1',
 };
 
@@ -197,14 +196,23 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   // Reviews
-  const [reviews, setReviews] = useState<Review[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEYS.REVIEWS);
-      return saved ? JSON.parse(saved) : INITIAL_REVIEWS;
-    } catch {
-      return INITIAL_REVIEWS;
-    }
-  });
+  // Guest reviews live on the server (netlify/functions/reviews.mts), so every phone sees the same list.
+  const [guestReviews, setGuestReviews] = useState<Review[]>([]);
+  const reviews = useMemo(() => [...guestReviews, ...INITIAL_REVIEWS], [guestReviews]);
+
+  useEffect(() => {
+    const load = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/reviews', { cache: 'no-store' });
+        const list = res.ok ? await res.json() : null;
+        if (Array.isArray(list)) setGuestReviews(list);
+      } catch { /* offline, or run locally without the server: keep what is shown */ }
+    };
+    load();
+    document.addEventListener('visibilitychange', load);
+    return () => document.removeEventListener('visibilitychange', load);
+  }, []);
 
   // Admin Auth
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
@@ -232,10 +240,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.RESERVATIONS, JSON.stringify(reservations));
   }, [reservations]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.REVIEWS, JSON.stringify(reviews));
-  }, [reviews]);
 
   // Cart operations
   const addToCart = (
@@ -377,14 +381,17 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   // Reviews
-  const addReview = (newRev: Omit<Review, 'id' | 'date' | 'isVerified'>) => {
-    const rev: Review = {
-      ...newRev,
-      id: `rev-${Date.now()}`,
-      date: 'Just now',
-      isVerified: true,
-    };
-    setReviews((prev) => [rev, ...prev]);
+  /** Throws with a message for the guest when the review could not be saved. */
+  const addReview: StoreContextType['addReview'] = async (newRev) => {
+    let res: Response;
+    try {
+      res = await fetch('/api/reviews', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newRev) });
+    } catch {
+      throw new Error('No internet connection. Your review is still here, please try again.');
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.id) throw new Error(data?.error ?? 'We could not post your review. Please try again in a minute.');
+    setGuestReviews((prev) => [data, ...prev.filter((r) => r.id !== data.id)]);
   };
 
   // Admin Auth

@@ -9,8 +9,7 @@ export const Voices: React.FC = () => {
   const { reviews, setIsAddReviewOpen } = useStore();
   const reduced = useReducedMotion();
   const [picked, setPicked] = useState<string | null>(null);
-  const shown = reviews.slice(0, 6);
-  const current = shown.find((r) => r.id === picked) ?? shown[0];
+  const current = reviews.find((r) => r.id === picked) ?? reviews[0];
 
   return (
     <>
@@ -22,11 +21,11 @@ export const Voices: React.FC = () => {
           </div>
           {current && (
             <div className="mt-10 grid gap-8 lg:grid-cols-[300px_1fr] lg:gap-14">
-              <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-col lg:px-0">
-                {shown.map((r) => (
+              <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:max-h-[440px] lg:flex-col lg:overflow-y-auto lg:px-0">
+                {reviews.map((r) => (
                   <button key={r.id} aria-pressed={r.id === current.id} onClick={() => setPicked(r.id)} className={`shrink-0 rounded-2xl px-5 py-3.5 text-left transition-colors ${r.id === current.id ? 'bg-[#12442F] text-white' : 'hover:bg-[#EFE1C2]'}`}>
                     <span className="block font-poster text-lg tracking-wide">{r.userName}</span>
-                    <span className="block text-xs opacity-80">{r.userLocation}</span>
+                    {r.userLocation && <span className="block text-xs opacity-80">{r.userLocation}</span>}
                   </button>
                 ))}
               </div>
@@ -36,7 +35,7 @@ export const Voices: React.FC = () => {
                     <div className="flex gap-1 text-[#E09A12]" role="img" aria-label={`${current.rating} out of 5 stars`}>
                       {Array.from({ length: current.rating }, (_, i) => <Star key={i} className="h-6 w-6 fill-current" />)}
                     </div>
-                    <blockquote className="mt-5 max-w-3xl text-xl font-medium leading-relaxed sm:text-[1.7rem] sm:leading-[1.45]">“{current.comment}”</blockquote>
+                    <blockquote className="mt-5 max-w-3xl break-words text-xl font-medium leading-relaxed sm:text-[1.7rem] sm:leading-[1.45]">“{current.comment}”</blockquote>
                     {current.favoriteDish && <figcaption className="mt-6 text-sm text-[#6B5E50]">Favourite dish: <strong className="text-[#A32A14]">{current.favoriteDish}</strong></figcaption>}
                   </motion.figure>
                 </AnimatePresence>

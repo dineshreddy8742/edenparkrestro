@@ -13,30 +13,42 @@ export const AddReviewModal: React.FC = () => {
   const [comment, setComment] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [sending, setSending] = useState(false);
+  const [website, setWebsite] = useState(''); // hidden field, only bots fill it in
 
   if (!isAddReviewOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     setErrorMsg('');
 
     if (!userName.trim()) {
       setErrorMsg('Please enter your name');
       return;
     }
-    if (!comment.trim() || comment.length < 10) {
+    if (!comment.trim() || comment.trim().length < 10) {
       setErrorMsg('Please write a brief feedback comment (min 10 characters)');
       return;
     }
 
-    addReview({
-      userName,
-      userLocation: userLocation || 'Chittoor Patron',
-      rating,
-      diningType,
-      favoriteDish: favoriteDish || 'Hyderabadi Dum Biryani',
-      comment,
-    });
+    setSending(true);
+    try {
+      await addReview({
+        userName,
+        userLocation,
+        rating,
+        diningType,
+        favoriteDish,
+        comment,
+        website,
+      });
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+      return;
+    } finally {
+      setSending(false);
+    }
 
     setIsSuccess(true);
     setTimeout(() => {
@@ -46,11 +58,11 @@ export const AddReviewModal: React.FC = () => {
       setUserLocation('');
       setFavoriteDish('');
       setComment('');
-    }, 1200);
+    }, 2000);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[55] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div 
         className="relative w-full max-w-lg rounded-3xl overflow-hidden bg-white border border-[#E8DCB8] shadow-2xl flex flex-col max-h-[92vh]"
         onClick={(e) => e.stopPropagation()}
@@ -88,7 +100,7 @@ export const AddReviewModal: React.FC = () => {
                 Thank You for Your Review!
               </h4>
               <p className="text-xs text-leela-muted">
-                Your feedback has been published to our community testimonial showcase.
+                Your review is now on the website for everyone to see.
               </p>
             </div>
           ) : (
@@ -145,6 +157,7 @@ export const AddReviewModal: React.FC = () => {
                   <input
                     type="text"
                     value={userName}
+                    maxLength={40}
                     onChange={(e) => setUserName(e.target.value)}
                     placeholder="e.g. Ramesh Naidu"
                     className="w-full bg-[#FAF7F2] border border-[#DFCDAB] rounded-xl px-3.5 py-2.5 text-xs text-leela-heading placeholder-gray-400 focus:outline-none focus:border-gold-500"
@@ -158,6 +171,7 @@ export const AddReviewModal: React.FC = () => {
                   <input
                     type="text"
                     value={userLocation}
+                    maxLength={40}
                     onChange={(e) => setUserLocation(e.target.value)}
                     placeholder="e.g. Bangalore, Tirupati, Chittoor"
                     className="w-full bg-[#FAF7F2] border border-[#DFCDAB] rounded-xl px-3.5 py-2.5 text-xs text-leela-heading placeholder-gray-400 focus:outline-none focus:border-gold-500"
@@ -173,6 +187,7 @@ export const AddReviewModal: React.FC = () => {
                 <input
                   type="text"
                   value={favoriteDish}
+                  maxLength={60}
                   onChange={(e) => setFavoriteDish(e.target.value)}
                   placeholder="e.g. Mutton Ghee Roast, Hyderabad Dum Biryani, Malai Broccoli"
                   className="w-full bg-[#FAF7F2] border border-[#DFCDAB] rounded-xl px-3.5 py-2.5 text-xs text-leela-heading placeholder-gray-400 focus:outline-none focus:border-gold-500"
@@ -187,6 +202,7 @@ export const AddReviewModal: React.FC = () => {
                 <textarea
                   rows={4}
                   value={comment}
+                  maxLength={500}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Tell others about the food flavour, lawn ambiance, service, and hospitality..."
                   className="w-full bg-[#FAF7F2] border border-[#DFCDAB] rounded-xl px-3.5 py-2.5 text-xs text-leela-heading placeholder-gray-400 focus:outline-none focus:border-gold-500"
@@ -194,16 +210,18 @@ export const AddReviewModal: React.FC = () => {
               </div>
 
               {errorMsg && (
-                <div className="text-xs text-red-700 bg-red-50 p-2.5 rounded-xl border border-red-200 font-semibold">
+                <div role="alert" className="text-xs text-red-700 bg-red-50 p-2.5 rounded-xl border border-red-200 font-semibold">
                   {errorMsg}
                 </div>
               )}
 
+              <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-xl font-bold uppercase tracking-widest text-xs text-white bg-gradient-to-r from-gold-600 to-gold-700 shadow-gold-sm hover:shadow-gold-md transition-all"
+                disabled={sending}
+                className="w-full disabled:opacity-60 py-3.5 rounded-xl font-bold uppercase tracking-widest text-xs text-white bg-gradient-to-r from-gold-600 to-gold-700 shadow-gold-sm hover:shadow-gold-md transition-all"
               >
-                Post Diner Review
+                {sending ? 'Posting...' : 'Post review'}
               </button>
             </form>
           )}
