@@ -5,7 +5,7 @@ import { DishDetailModal } from '../components/DishDetailModal';
 import { DishPhoto, EASE, RollTitle, VegMark } from '../components/landing/shared';
 import { SetYourTable } from '../components/landing/SetYourTable';
 import { useTable } from '../components/landing/TableContext';
-import { TableDish, orderTotal, rupees } from '../components/landing/tableMenu';
+import { TableDish, bookingLink, orderTotal, rupees } from '../components/landing/tableMenu';
 import { useStore } from '../context/StoreContext';
 import { MENU_CATEGORIES } from '../data/menuData';
 import { MenuItem } from '../types';
@@ -126,7 +126,7 @@ export const MenuPage: React.FC = () => {
                 </span>
               ))}
             </h1>
-            <p className="mt-4 max-w-md leading-relaxed text-white/90">{dishes.length} dishes from two separate kitchens. Add the ones you want and send them with your booking.</p>
+            <p className="mt-4 max-w-md leading-relaxed text-white/90">{dishes.length} dishes from two separate kitchens. Add the ones you want and send them to us on WhatsApp.</p>
             <div className="relative mt-7 max-w-lg">
               <Search className="pointer-events-none absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-[#A32A14]" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} type="text" aria-label="Search the menu" placeholder="Search biryani, paneer, prawns" className="w-full rounded-full bg-[#FFFBF0] py-4 pl-14 pr-14 text-[#241E19] placeholder-[#6B5E50] outline-none focus:ring-4 focus:ring-[#F7B52C]" />
@@ -228,7 +228,7 @@ export const MenuPage: React.FC = () => {
         {count > 0 && !atTable && (
           <motion.div className="fixed inset-x-3 bottom-12 z-40 mx-auto flex max-w-md items-center justify-between gap-4 rounded-full bg-[#1A1613] py-2 pl-6 pr-2 text-white shadow-[0_14px_36px_rgba(0,0,0,0.4)]" initial={reduced ? false : { y: 120 }} animate={{ y: 0 }} exit={{ y: 120 }} transition={{ type: 'spring', stiffness: 220, damping: 24 }}>
             <a href="#table" className="text-sm font-semibold hover:underline">{count} {count === 1 ? 'plate' : 'plates'}, <span className="font-poster text-xl font-normal text-[#F7B52C]">{rupees(orderTotal(lines))}</span></a>
-            <a href="#book" className="flex items-center gap-2 rounded-full bg-[#F7B52C] px-5 py-3 text-sm font-bold text-[#1A1613]">Book a table <ArrowRight className="h-4 w-4" /></a>
+            <a href={bookingLink(lines)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full bg-[#F7B52C] px-5 py-3 text-sm font-bold text-[#1A1613]">Book a table <ArrowRight className="h-4 w-4" /></a>
           </motion.div>
         )}
       </AnimatePresence>

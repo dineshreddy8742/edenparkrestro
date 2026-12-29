@@ -23,7 +23,7 @@ const AppContent: React.FC = () => {
 
   const shownPage = useRef<Page | null>(null);
 
-  // The address bar decides what is shown: a page (#menu, #turf) or a section of one (#book, #table, #menu-biryanis...).
+  // The address bar decides what is shown: a page (#menu, #turf) or a section of one (#rooms, #table, #menu-biryanis...).
   useEffect(() => {
     let hold = 0;
     const show = () => {

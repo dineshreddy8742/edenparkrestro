@@ -113,7 +113,7 @@ export const MenuBook: React.FC = () => {
       <div className="flex h-full flex-col items-center justify-center p-8 text-center">
         <p lang="te" className="font-telugu text-4xl leading-normal text-[#A32A14]">ధన్యవాదాలు</p>
         <h3 className="mt-1 font-poster text-4xl font-normal uppercase leading-tight">Thank you</h3>
-        <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#5B4F43]">Pick your dishes on the menu page and send them with your booking.</p>
+        <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#5B4F43]">Pick your dishes on the menu page and send them to us on WhatsApp.</p>
         <a href="#menu" onClick={(e) => e.stopPropagation()} className="mt-6 rounded-full bg-[#A32A14] px-6 py-3 text-sm font-bold text-white hover:bg-[#86200E]">Choose your dishes</a>
         <button onClick={(e) => { e.stopPropagation(); setIsMenuOriginalOpen(true); }} className="mt-3 rounded-full border-2 border-[#12442F] px-6 py-2.5 text-sm font-bold text-[#12442F] hover:bg-[#12442F] hover:text-white">Printed menu cards</button>
       </div>

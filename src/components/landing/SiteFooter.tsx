@@ -1,4 +1,5 @@
 import React from 'react';
+import { bookingLink } from './tableMenu';
 import { ArrowUp, Phone } from 'lucide-react';
 
 const Links: React.FC<{ title: string; items: [string, string][] }> = ({ title, items }) => (
@@ -20,7 +21,7 @@ export const SiteFooter: React.FC = () => (
           <img src="/assets/images/logo.png" alt="The Eden Park Resto" className="h-20 w-20 rounded-full object-cover ring-1 ring-[#C5A059]" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/80">Garden and AC dining, separate veg and non-veg kitchens, a coffee counter and a sports turf, on the Bangalore–Tirupati Highway.</p>
         </div>
-        <Links title="Eat" items={[['Food menu', '#menu'], ['Set your own table', '#table'], ['Book a table', '#book'], ['Guest reviews', '#reviews']]} />
+        <Links title="Eat" items={[['Food menu', '#menu'], ['Set your own table', '#table'], ['Book a table', bookingLink()], ['Guest reviews', '#reviews']]} />
         <Links title="Visit" items={[['Photos', '#gallery'], ['Turf arena', '#turf'], ['Rooms', '#rooms'], ['Find us', '#recognition']]} />
         <div>
           <h3 className="font-poster text-lg font-normal uppercase tracking-wide text-[#F7B52C]">Talk to us</h3>

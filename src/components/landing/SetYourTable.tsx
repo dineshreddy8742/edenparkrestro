@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { DishPhoto, RollTitle } from './shared';
 import { useTable } from './TableContext';
-import { orderTotal, rupees } from './tableMenu';
+import { bookingLink, orderTotal, rupees } from './tableMenu';
 
 /** Spread n plates over the table: one ring, with some moved to the middle once it fills up. */
 const seat = (i: number, n: number) => {
@@ -79,7 +79,7 @@ export const SetYourTable: React.FC = () => {
 
         <div>
           <RollTitle lines={['Set your', 'own table']} className="text-6xl text-[#A32A14] sm:text-7xl lg:text-[5.2rem]" />
-          <p className="mt-3 max-w-md text-[#5B4F43]">Pick dishes before you arrive. See the total as you go, then send it with your booking.</p>
+          <p className="mt-3 max-w-md text-[#5B4F43]">Pick dishes before you arrive. See the total as you go, then send it to us on WhatsApp.</p>
 
         {/* ---------- The bill ---------- */}
         <aside className="mt-8 max-w-md" aria-label="Your table">
@@ -118,10 +118,12 @@ export const SetYourTable: React.FC = () => {
                 </motion.span>
               </div>
               <a
-                href="#book"
+                href={bookingLink(lines)}
+                target="_blank"
+                rel="noreferrer"
                 className="mt-4 flex w-full items-center justify-between rounded-full bg-[#F7B52C] py-2 pl-5 pr-2 text-sm font-bold text-[#1A1613] transition-transform hover:scale-[1.02] active:scale-95"
               >
-                {count > 0 ? 'Add to my booking' : 'Book a table'}
+                Book on WhatsApp
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[#A32A14] text-white"><ArrowRight className="h-4 w-4" /></span>
               </a>
             </div>

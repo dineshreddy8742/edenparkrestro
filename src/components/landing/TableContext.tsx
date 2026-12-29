@@ -11,7 +11,7 @@ interface TableState {
 
 const TableContext = createContext<TableState | null>(null);
 
-/** The guest's table, shared by the home, menu and booking screens. */
+/** The guest's table, kept while moving between pages. */
 export const TableProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const dishes = useTableDishes();
   const [order, setOrder] = useState<TableOrder>({});

@@ -79,3 +79,10 @@ export const orderLines = (order: TableOrder, dishes: TableDish[]): OrderLine[] 
 };
 
 export const orderTotal = (lines: OrderLine[]) => lines.reduce((sum, l) => sum + l.dish.item.price * l.qty, 0);
+
+/** WhatsApp message asking for a table, with the chosen dishes if there are any. */
+export const bookingLink = (lines: OrderLine[] = []) => whatsappLink(
+  lines.length === 0
+    ? 'Hi Eden Park, I would like to book a table.'
+    : `Hi Eden Park, I would like to book a table.\n\nPlease have ready:\n${lines.map((l) => `${l.qty} x ${l.dish.item.name}`).join('\n')}\nMenu total: ${rupees(orderTotal(lines))}`,
+);
