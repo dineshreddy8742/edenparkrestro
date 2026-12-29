@@ -1,21 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Page } from '../../seo/site';
 import { Menu as MenuIcon, Phone, X } from 'lucide-react';
 
-type Page = 'home' | 'menu' | 'turf';
-
-const LINKS: { label: string; page: Page; hash: string }[] = [
-  { label: 'Home', page: 'home', hash: '#home' },
-  { label: 'Menu', page: 'menu', hash: '#menu' },
-  { label: 'About', page: 'home', hash: '#experience' },
-  { label: 'Gallery', page: 'home', hash: '#gallery' },
-  { label: 'Turf', page: 'turf', hash: '#turf' },
-  { label: 'Rooms', page: 'home', hash: '#rooms' },
-  { label: 'Location', page: 'home', hash: '#recognition' },
-  { label: 'Reviews', page: 'home', hash: '#reviews' },
+const LINKS: { label: string; page: Page; href: string }[] = [
+  { label: 'Home', page: 'home', href: '/' },
+  { label: 'Menu', page: 'menu', href: '/menu' },
+  { label: 'About', page: 'home', href: '/#experience' },
+  { label: 'Gallery', page: 'home', href: '/#gallery' },
+  { label: 'Turf', page: 'turf', href: '/turf' },
+  { label: 'Rooms', page: 'home', href: '/#rooms' },
+  { label: 'Location', page: 'contact', href: '/contact' },
+  { label: 'Reviews', page: 'home', href: '/#reviews' },
 ];
 
-export const LandingNavbar: React.FC<{ page: Page; onNavigate: (page: Page, hash?: string) => void }> = ({ page, onNavigate }) => {
+export const LandingNavbar: React.FC<{ page: Page }> = ({ page }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -28,13 +27,7 @@ export const LandingNavbar: React.FC<{ page: Page; onNavigate: (page: Page, hash
 
   // Home is only marked while at the top; further down you are in one of its sections.
   const isHere = (link: (typeof LINKS)[number]) =>
-    page === 'home' ? link.hash === '#home' && !scrolled : link.page === page;
-
-  const go = (e: React.MouseEvent, link: (typeof LINKS)[number]) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    onNavigate(link.page, link.hash);
-  };
+    page === 'home' ? link.href === '/' && !scrolled : link.page === page;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
@@ -44,8 +37,8 @@ export const LandingNavbar: React.FC<{ page: Page; onNavigate: (page: Page, hash
         }`}
       >
         <div className="flex h-14 items-center justify-between gap-3 pl-2.5 pr-2">
-          <a href="#home" onClick={(e) => go(e, LINKS[0])} className="flex shrink-0 items-center gap-2.5" aria-label="The Eden Park, home">
-            <img src="/assets/images/logo.png" alt="" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]" />
+          <a href="/" onClick={() => setMenuOpen(false)} className="flex shrink-0 items-center gap-2.5" aria-label="The Eden Park, home">
+            <img src="/assets/images/logo-small.webp" alt="" className="h-10 w-10 rounded-full object-cover border border-[#C5A059]" />
             <span className="font-poster text-lg uppercase leading-none tracking-wide">
               The Eden <span className="text-[#F7B52C]">Park</span>
             </span>
@@ -55,8 +48,7 @@ export const LandingNavbar: React.FC<{ page: Page; onNavigate: (page: Page, hash
             {LINKS.map((link) => (
               <a
                 key={link.label}
-                href={link.hash}
-                onClick={(e) => go(e, link)}
+                href={link.href}
                 aria-current={isHere(link) ? 'page' : undefined}
                 className={`rounded-full px-3 py-2 text-[13px] font-semibold transition-colors ${
                   isHere(link) ? 'bg-[#F7B52C] text-[#1A1613]' : 'text-white/90 hover:bg-white/15 hover:text-white'
@@ -89,7 +81,7 @@ export const LandingNavbar: React.FC<{ page: Page; onNavigate: (page: Page, hash
             >
               <div className="grid grid-cols-2 gap-x-4 px-5 pb-5 pt-2">
                 {LINKS.map((link) => (
-                  <a key={link.label} href={link.hash} onClick={(e) => go(e, link)} aria-current={isHere(link) ? 'page' : undefined} className={`py-2.5 font-poster text-2xl uppercase ${isHere(link) ? 'text-[#F7B52C]' : ''}`}>
+                  <a key={link.label} href={link.href} onClick={() => setMenuOpen(false)} aria-current={isHere(link) ? 'page' : undefined} className={`py-2.5 font-poster text-2xl uppercase ${isHere(link) ? 'text-[#F7B52C]' : ''}`}>
                     {link.label}
                   </a>
                 ))}

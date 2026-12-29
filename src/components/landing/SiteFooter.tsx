@@ -18,11 +18,11 @@ export const SiteFooter: React.FC = () => (
     <div className="mx-auto max-w-[1320px] px-5 pt-16 sm:px-8">
       <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
         <div>
-          <img src="/assets/images/logo.png" alt="The Eden Park Resto" className="h-20 w-20 rounded-full object-cover ring-1 ring-[#C5A059]" />
+          <img src="/assets/images/logo-small.webp" alt="The Eden Park Resto" className="h-20 w-20 rounded-full object-cover ring-1 ring-[#C5A059]" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/80">Garden and AC dining, separate veg and non-veg kitchens, a coffee counter and a sports turf, on the Bangalore–Tirupati Highway.</p>
         </div>
-        <Links title="Eat" items={[['Food menu', '#menu'], ['Set your own table', '#table'], ['Book a table', bookingLink()], ['Guest reviews', '#reviews']]} />
-        <Links title="Visit" items={[['Photos', '#gallery'], ['Turf arena', '#turf'], ['Rooms', '#rooms'], ['Find us', '#recognition']]} />
+        <Links title="Eat" items={[['Food menu', '/menu'], ['Biryani', '/biryani'], ['Veg food', '/veg-food'], ['Set your own table', '/menu#table'], ['Book a table', bookingLink()]]} />
+        <Links title="Visit" items={[['Highway stop', '/highway-restaurant'], ['Turf arena', '/turf'], ['Photos', '/#gallery'], ['Guest reviews', '/#reviews'], ['Address and timings', '/contact']]} />
         <div>
           <h3 className="font-poster text-lg font-normal uppercase tracking-wide text-[#F7B52C]">Talk to us</h3>
           <p className="mt-3 text-sm leading-relaxed text-white/85">Bangalore–Tirupati Highway, Patnam, Chittoor, Andhra Pradesh 517131<br />Every day, 11:00 AM to 11:30 PM</p>
@@ -34,9 +34,9 @@ export const SiteFooter: React.FC = () => (
 
       {/* Local search terms, kept from the previous footer */}
       <div className="mt-12 space-y-2 border-t border-white/15 pt-6 text-xs leading-relaxed text-white/65">
-        <p>Popular dishes: <a href="#menu" className="hover:text-white">Hyderabadi Dum Biryani in Chittoor, Rayalaseema Chicken Fry, Chicken Ulavacharu Biryani, Mutton Ghee Roast, Paneer Butter Masala, clay tandoori naans and kebabs, Paya and Mutton Marag</a></p>
+        <p>Popular dishes: <a href="/menu" className="hover:text-white">Hyderabadi Dum Biryani in Chittoor, Rayalaseema Chicken Fry, Chicken Ulavacharu Biryani, Mutton Ghee Roast, Paneer Butter Masala, clay tandoori naans and kebabs, Paya and Mutton Marag</a></p>
         <p>On the highway: family restaurant on the Bangalore–Tirupati Highway (NH 69/140), Chittoor bypass, Kanipakam temple and Tirumala stopover, late dining until 11:30 PM, restrooms and parking</p>
-        <p>Sports and events: <a href="#turf" className="hover:text-white">box cricket turf in Chittoor, 5v5 football AstroTurf</a>, celebration lawns and gazebos</p>
+        <p>Sports and events: <a href="/turf" className="hover:text-white">box cricket turf in Chittoor, 5v5 football AstroTurf</a>, celebration lawns and gazebos</p>
       </div>
       <div className="mt-6 flex items-center justify-between text-xs text-white/70">
         <span>© {new Date().getFullYear()} The Eden Park Family Resto</span>

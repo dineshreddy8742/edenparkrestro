@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Car, Check, Coffee, Lightbulb, Moon, Phone, Sun, Trophy } from 'lucide-react';
+import { Faq } from '../components/landing/Faq';
 import { FindUs } from '../components/landing/FindUs';
 import { EASE, RollTitle, WhatsAppIcon } from '../components/landing/shared';
 import { whatsappLink } from '../components/landing/tableMenu';
+import { TURF_DAYS, TURF_DAY_KEYS, turfDaysToday, turfMessage, turfPrice } from '../components/landing/turfPrices';
+import { Q } from '../seo/facts';
 
 type Sport = 'cricket' | 'football';
 
@@ -67,8 +70,9 @@ export const TurfPage: React.FC = () => {
   const still = !!useReducedMotion();
   const [sport, setSport] = useState<Sport>('cricket');
   const [night, setNight] = useState(true);
+  const [days, setDays] = useState(turfDaysToday);
   const s = SPORTS[sport];
-  const ask = whatsappLink(`Hi, I would like to book the turf at The Eden Park.\nSport: ${s.name}\nTime: ${night ? 'Night (6 PM to 10 PM), ₹700 per hour' : 'Day (6 AM to 6 PM), ₹600 per hour'}\nPlease share the free slots.`);
+  const ask = whatsappLink(turfMessage(days, night, s.name));
 
   return (
     <div className="bg-[#FBF3E0] text-[#241E19]">
@@ -87,7 +91,7 @@ export const TurfPage: React.FC = () => {
               ))}
             </div>
             <h1 className="mt-5 grid font-poster text-[clamp(3.300rem,7.200vw,7.500rem)] font-normal uppercase leading-[1.08]">
-              <span className="sr-only">The Eden Park turf arena: {s.name}</span>
+              <span className="sr-only">The Eden Park turf in Chittoor: {s.name}</span>
               <AnimatePresence initial={false}>
                 <motion.span key={sport} className="col-start-1 row-start-1" aria-hidden="true">
                   {s.title.map((l, i) => (
@@ -100,8 +104,16 @@ export const TurfPage: React.FC = () => {
             </h1>
             <p className="mt-4 min-h-[4.800em] max-w-md lg:max-w-[23rem] xl:max-w-md leading-relaxed text-white/90">{s.line}</p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <p className="min-w-[180px]" aria-live="polite"><span className="font-poster text-5xl">{night ? '₹700' : '₹600'}</span> <span className="text-sm">per hour<span className="sr-only">, </span><span className="block text-white/85">{night ? '6 PM to 10 PM' : '6 AM to 6 PM'}</span></span></p>
+            <div className="mt-5 inline-grid grid-cols-2 rounded-full bg-black/30 p-1.5" role="group" aria-label="Day of the week">
+              {TURF_DAY_KEYS.map((d) => (
+                <button key={d} aria-pressed={days === d} onClick={() => setDays(d)} className={`relative rounded-full px-5 py-2.5 text-sm font-bold ${days === d ? 'text-[#1A1613]' : ''}`}>
+                  {days === d && <motion.span layoutId="page-days" className="absolute inset-0 rounded-full bg-[#FFF8E8]" transition={{ duration: 0.4, ease: EASE }} />}
+                  <span className="relative">{TURF_DAYS[d].label}</span>
+                </button>
+              ))}
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+              <p className="min-w-[180px]" aria-live="polite"><span className="font-poster text-5xl">{turfPrice(days, night)}</span> <span className="text-sm">per hour<span className="sr-only">, </span><span className="block text-white/85">{night ? '6 PM to 10 PM' : '6 AM to 6 PM'}</span></span></p>
               <div className="grid grid-cols-2 rounded-full bg-black/30 p-1.5" role="group" aria-label="Time of day">
                 {[false, true].map((n) => (
                   <button key={String(n)} aria-pressed={night === n} onClick={() => setNight(n)} className={`relative flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold ${night === n ? 'text-[#1A1613]' : ''}`}>
@@ -143,10 +155,11 @@ export const TurfPage: React.FC = () => {
           <p className="max-w-lg"><span className="block font-poster text-3xl uppercase text-[#A32A14] sm:text-4xl">Pay when you arrive</span><span className="mt-1 block text-[#5B4F43]">Open every day, 6 AM to 10 PM. Hungry after the game? The kitchen opens at 11 AM.</span></p>
           <div className="flex flex-wrap gap-3">
             <a href="tel:+919603304999" className="flex items-center gap-2 rounded-full bg-[#12442F] px-6 py-3.5 text-sm font-bold text-white hover:bg-[#0B2C1F]"><Phone className="h-4 w-4" /> +91 96033 04999</a>
-            <a href="#menu" className="rounded-full border-2 border-[#A32A14] px-6 py-3 text-sm font-bold text-[#A32A14] hover:bg-[#A32A14] hover:text-white">See the menu</a>
+            <a href="/menu" className="rounded-full border-2 border-[#A32A14] px-6 py-3 text-sm font-bold text-[#A32A14] hover:bg-[#A32A14] hover:text-white">See the menu</a>
           </div>
         </div>
       </section>
+      <Faq items={[Q.turfPrice, Q.turfPlay, Q.turfKit, Q.turfBook, Q.where]} />
       <FindUs />
     </div>
   );

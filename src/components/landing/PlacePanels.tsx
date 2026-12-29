@@ -47,7 +47,7 @@ export const PlacePanels: React.FC = () => {
                 className="group relative min-h-0 min-w-0 basis-0 overflow-hidden rounded-2xl bg-[#1A1613] text-left text-white transition-[flex-grow] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:rounded-3xl"
                 style={{ flexGrow: on ? 7.5 : 1 }}
               >
-                <img src={p.img} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${on ? 'scale-105' : 'scale-100 brightness-[0.7]'}`} style={{ objectPosition: p.pos }} />
+                <img src={p.img} alt={`${p.name} at The Eden Park, Chittoor. ${p.note}`} loading="lazy" className={`absolute inset-0 h-full w-full object-cover transition duration-700 ${on ? 'scale-105' : 'scale-100 brightness-[0.7]'}`} style={{ objectPosition: p.pos }} />
                 {p.video && on && (
                   <video ref={(el) => { videos.current[i] = el; }} src={p.video} poster={p.img} muted loop playsInline autoPlay={!reduced} className="absolute inset-0 h-full w-full object-cover object-[50%_30%]" />
                 )}

@@ -26,7 +26,7 @@ export const CravingStrip: React.FC = () => (
             <li key={c.label} className="px-4 sm:px-6">
               <a
                 tabIndex={copy === 1 ? -1 : 0}
-                href={`#menu-${c.section}`}
+                href={`/menu#menu-${c.section}`}
                 className="group block text-center"
               >
                 <span className="block h-28 w-28 overflow-hidden rounded-full ring-2 ring-[#3A2413] ring-offset-4 ring-offset-[#FBF3E0] transition duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:ring-[#F28A1E] sm:h-32 sm:w-32">

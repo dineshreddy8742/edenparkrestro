@@ -20,7 +20,7 @@
 
 - **Dedicated Page Navigation**:
   - `#/menu` — Full 45+ dish menu with dietary filters (Pure Veg / Non-Veg), category quick-jump, and 10-page printed booklet viewer.
-  - `#/turf` — Interactive turf time-slot booking with live rate calculation (Day ₹600/hr, Night ₹700/hr), past-slot protection, and instant pay-at-counter or Razorpay checkout.
+  - `#/turf` — Interactive turf time-slot booking with live rate calculation (Mon to Thu: Day ₹450/hr, Night ₹550/hr; Fri to Sun: Day ₹600/hr, Night ₹700/hr), past-slot protection, and instant pay-at-counter or Razorpay checkout.
 - **100% Mobile Responsive**: Touch-optimized interface designed specifically for highway travellers on mobile devices.
 - **Local SEO & Rich Snippets**: Schema.org JSON-LD structured data for Google Restaurant, SportsActivityLocation, and FAQ rankings.
 

@@ -5,10 +5,8 @@
 [build.environment]
   NODE_VERSION = "20"
 
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Every page is its own HTML file (see scripts/prerender.mjs) and unknown addresses get 404.html,
+# so there is no catch-all redirect to index.html.
 
 [[headers]]
   for = "/*"

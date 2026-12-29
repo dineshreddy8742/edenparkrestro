@@ -11,7 +11,7 @@ const CHAPTERS = PRINTED_PAGES.flatMap((p, i) =>
 
 const useWide = () => {
   const q = '(min-width: 768px)';
-  const [wide, setWide] = useState(() => window.matchMedia(q).matches);
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
   useEffect(() => {
     const mq = window.matchMedia(q);
     const f = () => setWide(mq.matches);
@@ -48,7 +48,7 @@ export const MenuBook: React.FC = () => {
     const cover = (
       <div className="flex h-full flex-col items-center justify-center rounded-r-xl bg-[radial-gradient(circle_at_50%_40%,#1B5A40,#0B2C1F)] p-4 text-center text-white">
         <div className="absolute inset-4 rounded-lg border border-[#C5A059]/70" />
-        <img src="/assets/images/logo.png" alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-[#C5A059] sm:h-36 sm:w-36" />
+        <img src="/assets/images/logo-small.webp" alt="" className="h-28 w-28 rounded-full object-cover ring-2 ring-[#C5A059] sm:h-36 sm:w-36" />
         <p className="mt-6 font-poster text-4xl uppercase">The Eden <span className="text-[#F7B52C]">Park</span></p>
         <p className="mt-1 font-poster text-2xl italic text-[#F7B52C]">The menu</p>
         <p className="mt-6 text-sm text-white/80">Tap to open</p>
@@ -114,7 +114,7 @@ export const MenuBook: React.FC = () => {
         <p lang="te" className="font-telugu text-4xl leading-normal text-[#A32A14]">ధన్యవాదాలు</p>
         <h3 className="mt-1 font-poster text-4xl font-normal uppercase leading-tight">Thank you</h3>
         <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#5B4F43]">Pick your dishes on the menu page and send them to us on WhatsApp.</p>
-        <a href="#menu" onClick={(e) => e.stopPropagation()} className="mt-6 rounded-full bg-[#A32A14] px-6 py-3 text-sm font-bold text-white hover:bg-[#86200E]">Choose your dishes</a>
+        <a href="/menu" onClick={(e) => e.stopPropagation()} className="mt-6 rounded-full bg-[#A32A14] px-6 py-3 text-sm font-bold text-white hover:bg-[#86200E]">Choose your dishes</a>
         <button onClick={(e) => { e.stopPropagation(); setIsMenuOriginalOpen(true); }} className="mt-3 rounded-full border-2 border-[#12442F] px-6 py-2.5 text-sm font-bold text-[#12442F] hover:bg-[#12442F] hover:text-white">Printed menu cards</button>
       </div>
     );

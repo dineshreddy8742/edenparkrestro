@@ -20,7 +20,7 @@ const polar = (deg: number) => ({
 
 const useIsDesktop = () => {
   const query = '(min-width: 1024px)';
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
+  const [match, setMatch] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
   useEffect(() => {
     const mq = window.matchMedia(query);
     const update = () => setMatch(mq.matches);
@@ -207,7 +207,7 @@ export const LandingHero: React.FC = () => {
                 View the dish
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </button>
-              <a href="#menu" className="hidden text-sm font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white sm:block">
+              <a href="/menu" className="hidden text-sm font-semibold underline decoration-white/40 underline-offset-4 hover:decoration-white sm:block">
                 Full menu
               </a>
             </div>
@@ -264,7 +264,7 @@ export const LandingHero: React.FC = () => {
 
             <motion.div className="absolute inset-0" style={{ rotate: rotation }}>
               <motion.img
-                src="/assets/images/logo.png"
+                src="/assets/images/logo-small.webp"
                 alt=""
                 draggable={false}
                 style={{ rotate: upright }}

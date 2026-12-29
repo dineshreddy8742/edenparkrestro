@@ -40,7 +40,7 @@ export const KitchenFeasts: React.FC = () => {
           <p className="mt-5 max-w-lg leading-relaxed text-white/85">
             Veg and non-veg are cooked in separate kitchens, with separate cooks, cookware and cutlery. Eat on the lawn under the lights, or inside in the AC hall.
           </p>
-          <a href="#menu" className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/50 px-6 py-3 text-sm font-bold transition-colors hover:bg-white hover:text-[#1A1613]">
+          <a href="/menu" className="mt-7 inline-flex items-center gap-2 rounded-full border border-white/50 px-6 py-3 text-sm font-bold transition-colors hover:bg-white hover:text-[#1A1613]">
             See the menu <ArrowRight className="h-4 w-4" />
           </a>
         </div>

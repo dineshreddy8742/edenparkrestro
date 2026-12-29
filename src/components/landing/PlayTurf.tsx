@@ -3,12 +3,14 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowRight, Moon, Phone, Sun } from 'lucide-react';
 import { RollTitle, WhatsAppIcon } from './shared';
 import { whatsappLink } from './tableMenu';
+import { TURF_DAYS, TURF_DAY_KEYS, turfDaysToday, turfMessage, turfPrice } from './turfPrices';
 
 /** The turf, seen from above. Day/night switches both the light and the price. */
 export const PlayTurf: React.FC = () => {
   const reduced = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const [night, setNight] = useState(true);
+  const [days, setDays] = useState(turfDaysToday);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const left = useTransform(scrollYProgress, [0, 1], ['-6%', '104%']);
   const spin = useTransform(scrollYProgress, [0, 1], [0, 1100]);
@@ -46,6 +48,14 @@ export const PlayTurf: React.FC = () => {
           <p className="mt-4 max-w-md leading-relaxed text-white/90">Box cricket and 5v5 football on our own turf, next to the restaurant. Bats and balls are included, and you pay when you arrive.</p>
         </div>
         <div className="rounded-3xl bg-[#FFFBF0] p-6 text-[#241E19] shadow-2xl sm:p-8">
+          <div className="mb-3 grid grid-cols-2 rounded-full bg-[#EFE1C2] p-1.5" role="group" aria-label="Day of the week">
+            {TURF_DAY_KEYS.map((d) => (
+              <button key={d} aria-pressed={days === d} onClick={() => setDays(d)} className={`relative rounded-full py-3 text-sm font-bold transition-colors ${days === d ? 'text-white' : 'text-[#5B4F43]'}`}>
+                {days === d && <motion.span layoutId="turf-days" className="absolute inset-0 rounded-full bg-[#A32A14]" />}
+                <span className="relative">{TURF_DAYS[d].label}</span>
+              </button>
+            ))}
+          </div>
           <div className="grid grid-cols-2 rounded-full bg-[#EFE1C2] p-1.5" role="group" aria-label="Time of day">
             {[false, true].map((n) => (
               <button key={String(n)} aria-pressed={night === n} onClick={() => setNight(n)} className={`relative flex items-center justify-center gap-2 rounded-full py-3 text-sm font-bold transition-colors ${night === n ? 'text-white' : 'text-[#5B4F43]'}`}>
@@ -55,15 +65,15 @@ export const PlayTurf: React.FC = () => {
             ))}
           </div>
           <div className="mt-6 flex items-end justify-between gap-4" aria-live="polite">
-            <p className="whitespace-nowrap font-poster text-5xl leading-none sm:text-6xl text-[#A32A14]">{night ? '₹700' : '₹600'}<span className="ml-2 font-sans text-sm font-semibold text-[#6B5E50]">per hour</span></p>
+            <p className="whitespace-nowrap font-poster text-5xl leading-none sm:text-6xl text-[#A32A14]">{turfPrice(days, night)}<span className="ml-2 font-sans text-sm font-semibold text-[#6B5E50]">per hour</span></p>
             <p className="text-right text-sm font-semibold leading-snug">{night ? '6 PM to 10 PM' : '6 AM to 6 PM'}<br /><span className="font-normal text-[#6B5E50]">{night ? 'Under floodlights' : 'In the open air'}</span></p>
           </div>
-          <a href={whatsappLink(`Hi, I would like to book a ${night ? 'night' : 'day'} turf slot at The Eden Park Turf Arena.`)} target="_blank" rel="noreferrer" className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#A32A14] py-3.5 text-sm font-bold text-white hover:bg-[#86200E]">
+          <a href={whatsappLink(turfMessage(days, night))} target="_blank" rel="noreferrer" className="mt-6 flex items-center justify-center gap-2 rounded-full bg-[#A32A14] py-3.5 text-sm font-bold text-white hover:bg-[#86200E]">
             <WhatsAppIcon /> Ask for a slot
           </a>
           <div className="mt-4 flex justify-between text-sm font-bold text-[#12442F]">
             <a href="tel:+919603308999" className="flex items-center gap-2 py-1 hover:underline"><Phone className="h-4 w-4" /> Call the turf</a>
-            <a href="#turf" className="flex items-center gap-2 py-1 hover:underline">Turf details <ArrowRight className="h-4 w-4" /></a>
+            <a href="/turf" className="flex items-center gap-2 py-1 hover:underline">Turf details <ArrowRight className="h-4 w-4" /></a>
           </div>
         </div>
       </div>

@@ -115,11 +115,12 @@ export const MenuPage: React.FC = () => {
               );
             })}
           </div>
-          <img src="/assets/images/logo.png" alt="" className="absolute left-[38%] top-[38%] aspect-square w-[24%] rounded-full object-cover shadow-[0_0_0_6px_#E4CF9C]" />
+          <img src="/assets/images/logo-small.webp" alt="" className="absolute left-[38%] top-[38%] aspect-square w-[24%] rounded-full object-cover shadow-[0_0_0_6px_#E4CF9C]" />
         </div>
         <div className="relative mx-auto max-w-[1320px] px-5 pb-56 pt-28 sm:px-8 sm:pb-64 lg:pb-24 lg:pt-40">
           <div className="lg:max-w-[52%]">
             <h1 className="font-poster text-[clamp(4.5rem,11vw,10rem)] font-normal uppercase leading-[1.02]">
+              <span className="sr-only">The Eden Park menu, Chittoor: </span>
               {['Come', 'hungry'].map((w, i) => (
                 <span key={w} className="block overflow-hidden">
                   <motion.span className={`block ${i ? 'text-[#F7B52C]' : ''}`} initial={reduced ? false : { y: '105%' }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.35 + i * 0.1, ease: EASE }}>{w}</motion.span>
@@ -227,7 +228,7 @@ export const MenuPage: React.FC = () => {
       <AnimatePresence>
         {count > 0 && !atTable && (
           <motion.div className="fixed inset-x-3 bottom-12 z-40 mx-auto flex max-w-md items-center justify-between gap-4 rounded-full bg-[#1A1613] py-2 pl-6 pr-2 text-white shadow-[0_14px_36px_rgba(0,0,0,0.4)]" initial={reduced ? false : { y: 120 }} animate={{ y: 0 }} exit={{ y: 120 }} transition={{ type: 'spring', stiffness: 220, damping: 24 }}>
-            <a href="#table" className="text-sm font-semibold hover:underline">{count} {count === 1 ? 'plate' : 'plates'}, <span className="font-poster text-xl font-normal text-[#F7B52C]">{rupees(orderTotal(lines))}</span></a>
+            <a href="/menu#table" className="text-sm font-semibold hover:underline">{count} {count === 1 ? 'plate' : 'plates'}, <span className="font-poster text-xl font-normal text-[#F7B52C]">{rupees(orderTotal(lines))}</span></a>
             <a href={bookingLink(lines)} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-full bg-[#F7B52C] px-5 py-3 text-sm font-bold text-[#1A1613]">Book a table <ArrowRight className="h-4 w-4" /></a>
           </motion.div>
         )}
